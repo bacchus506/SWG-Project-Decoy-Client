@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SWG Project Decoy Client Manifest v1",
+  "description": "Release metadata and complete managed Windows client inventory for an approved release.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product",
+    "schemaVersion",
+    "channel",
+    "clientVersion",
+    "publishedAt",
+    "minimumUpdaterVersion",
+    "packages",
+    "files",
+    "removedFiles"
+  ],
+  "properties": {
+    "product": {
+      "type": "string",
+      "const": "swg-project-decoy"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["stable", "beta"]
+    },
+    "clientVersion": {
+      "$ref": "#/$defs/version"
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z(?![\\s\\S])"
+    },
+    "minimumUpdaterVersion": {
+      "$ref": "#/$defs/version"
+    },
+    "packages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["full", "incremental"],
+      "properties": {
+        "full": {
+          "$ref": "#/$defs/packageAssets"
+        },
+        "incremental": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/incrementalUpdate" }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/installedFile" }
+    },
+    "removedFiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/relativePath" }
+    }
+  },
+  "$defs": {
+    "version": {
+      "type": "string",
+      "description": "A normal Semantic Versioning version in X.Y.Z form.",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?![\\s\\S])"
+    },
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "relativePath": {
+      "type": "string",
+      "description": "A forward-slash-delimited path relative to the managed installation root.",
+      "pattern": "^[^/]+(?:/[^/]+)*(?![\\s\\S])",
+      "allOf": [
+        { "not": { "pattern": "[\\\\:\"<>|?*\\u0000-\\u001f\\u007f]" } },
+        { "not": { "pattern": "[. ](?:/|$)" } }
+      ]
+    },
+    "packageAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "sizeBytes", "sha256"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A flat, lowercase GitHub Release asset name.",
+          "pattern": "^[a-z0-9][a-z0-9._-]*\\.[a-z0-9]+(?![\\s\\S])"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "packageAssets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/packageAsset" }
+    },
+    "incrementalUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fromVersion", "assets"],
+      "properties": {
+        "fromVersion": { "$ref": "#/$defs/version" },
+        "assets": { "$ref": "#/$defs/packageAssets" }
+      }
+    },
+    "installedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sizeBytes", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/relativePath" },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  }
+}
